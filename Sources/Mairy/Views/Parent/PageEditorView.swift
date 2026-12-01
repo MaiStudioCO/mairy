@@ -256,7 +256,7 @@ struct PageEditorView: View {
             Text("Söz duyulamadı.").font(Theme.sans(14).italic()).foregroundStyle(Theme.muted)
         case .pending:
             if app.transcriber.enabled {
-                Text("Yazıya dökülüyor…").font(Theme.sans(14).italic()).foregroundStyle(Theme.muted)
+                Text(app.transcriber.pendingLabel).font(Theme.sans(14).italic()).foregroundStyle(Theme.muted)
             } else {
                 HStack(spacing: 6) {
                     Text("Sesi yazıya dökme kapalı.").font(Theme.sans(14).italic()).foregroundStyle(Theme.muted)

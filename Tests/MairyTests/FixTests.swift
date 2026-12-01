@@ -148,3 +148,20 @@ final class LockActivityTests: StoreTestCase {
         XCTAssertTrue(app.lock.isUnlocked(at: Date().addingTimeInterval(300)))
     }
 }
+
+@MainActor
+final class FeedbackTests: StoreTestCase {
+    func testOnlyTodaysPageOffersAnotherTake() {
+        let app = AppModel(store: store, defaults: UserDefaults(suiteName: "mairy-test-\(UUID())")!)
+        XCTAssertTrue(app.canTellMore(on: app.todayKey))
+        XCTAssertFalse(app.canTellMore(on: DayKey.adding(days: -1, to: app.todayKey)))
+    }
+
+    func testPendingLabelSaysWhenTheModelIsStillBeingPrepared() {
+        let t = Transcriber(defaults: UserDefaults(suiteName: "mairy-test-\(UUID())")!,
+                            modelsDir: root.appendingPathComponent("Models"))
+        XCTAssertEqual(t.pendingLabel, "Sesi yazıya dökme kapalı.")
+        t.enabledWithoutStarting = true   // no model on disk yet
+        XCTAssertEqual(t.pendingLabel, "Model indiriliyor; bitince yazıya dökülecek.")
+    }
+}

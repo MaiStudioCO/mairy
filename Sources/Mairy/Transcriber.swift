@@ -238,6 +238,19 @@ final class Transcriber {
         Task { await self.work() }
     }
 
+    /// What a take waiting for its words shows the grown-ups.
+    var pendingLabel: String {
+        guard enabled else { return "Sesi yazıya dökme kapalı." }
+        switch state {
+        case .off: return "Sesi yazıya dökme kapalı."
+        case .needsDownload, .downloading: return "Model indiriliyor; bitince yazıya dökülecek."
+        case .copying: return "Hibi’deki model kopyalanıyor; bitince yazıya dökülecek."
+        case .preparing: return "Model bu Mac için hazırlanıyor (ilk seferde birkaç dakika sürebilir)."
+        case .ready: return "Yazıya dökülüyor…"
+        case .failed(let s): return "Yazıya dökülemedi: \(s)"
+        }
+    }
+
     /// Takes waiting for their words (recorded while transcription was off, or before a quit).
     var backlogCount: Int { store?.pendingTranscriptions().count ?? 0 }
 

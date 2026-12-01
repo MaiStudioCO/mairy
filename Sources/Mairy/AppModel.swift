@@ -215,6 +215,9 @@ final class AppModel {
         _ = try? addFinished(take)
     }
 
+    /// More takes can be added to today's page only.
+    func canTellMore(on date: String) -> Bool { date == todayKey }
+
     func openPage(_ date: String) {
         player.stop()
         child = .page(date)

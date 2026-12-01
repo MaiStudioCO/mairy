@@ -50,6 +50,7 @@ enum SnapshotTour {
                     }
                     app.child = .today
                 }),
+                ("08b-todays-page", { app.child = .page(today) }),
                 ("09-parent-pages", { app.lock.unlock(at: Date()); app.parent = .pages }),
                 ("10-parent-page", { if let p = withPicture { app.parent = .page(p.date) } }),
                 ("11-parent-trash", { app.parent = .trash }),

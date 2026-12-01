@@ -88,6 +88,20 @@ struct DiaryPageView: View {
                     .lineSpacing(-4)
                     .fixedSize(horizontal: false, vertical: true)
                 if !page.recordings.isEmpty { voice(page) }
+                if app.canTellMore(on: page.date) {
+                    Button { Task { await app.startTake() } } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "mic").font(.system(size: 17)).foregroundStyle(Theme.leaf)
+                            Text(Theme.label("Bir şey daha anlat")).font(Theme.sans(14, weight: .heavy)).tracking(2)
+                        }
+                        .foregroundStyle(Theme.ink)
+                        .padding(.horizontal, 22)
+                        .frame(minHeight: 52)
+                        .overlay(Capsule().strokeBorder(Theme.leaf, lineWidth: 2))
+                        .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
                 ScrollView {
                     Text(page.childText)
                         .font(Theme.serif(21))
