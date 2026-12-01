@@ -84,10 +84,13 @@ extension View {
     /// The page-on-paper card used across her side.
     func paperCard(radius: CGFloat = 14) -> some View {
         self
-            .background(Theme.page, in: RoundedRectangle(cornerRadius: radius))
-            .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(Theme.line))
             .clipShape(RoundedRectangle(cornerRadius: radius))
-            .shadow(color: Theme.ink.opacity(0.10), radius: 24, y: 14)
+            .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(Theme.line))
+            .background(
+                RoundedRectangle(cornerRadius: radius)
+                    .fill(Theme.page)
+                    .shadow(color: Theme.ink.opacity(0.07), radius: 14, y: 10)
+            )
     }
 }
 

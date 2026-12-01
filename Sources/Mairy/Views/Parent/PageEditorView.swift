@@ -63,7 +63,7 @@ struct PageEditorView: View {
     private var leftColumn: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(DayKey.longTurkish(date)).font(Theme.serif(22, italic: true))
+                Text(DayKey.longTurkish(date)).font(Theme.serif(22, italic: true)).lineLimit(1).fixedSize()
                 Text(DayKey.weekday(date)).font(Theme.sans(13, weight: .semibold)).foregroundStyle(Theme.muted)
                 Spacer()
                 Button("Tarihi değiştir") {
