@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mairy · Günlüğüm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#343B32;text-decoration:none}a:hover{color:#526B52}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F7F2E8; color: #343B32; font-family: 'Nunito Sans', system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 88px">
+<a href="Main.dc.html" style="min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; letter-spacing: .12em; color: #343B32">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#343B32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"></path></svg>
+<span>BUGÜNE DÖN</span>
+</a>
+<a href="ParentPages.dc.html" aria-label="Büyükler: Touch ID ile aç" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#746B5E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l8-8M16 7l2 2M14 9l2 2"></path></svg>
+</a>
+</div>
+<div style="width: 100%; max-width: 1120px; box-sizing: border-box; margin: 0 auto; padding: 16px 40px 64px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap">
+<h1 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 400; font-size: 56px; line-height: 1; letter-spacing: -0.015em">Günlüğüm</h1>
+<span style="font-size: 14px; font-weight: 700; color: #746B5E">4 yaşında · 14 sayfa</span>
+</div>
+<sc-for list="{{ months }}" as="month" hint-placeholder-count="2">
+<section style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 16px">
+<h2 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 400; font-size: 24px">{{ month.name }}</h2>
+<div style="flex-grow: 1; height: 1px; background: #DED7C9"></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+<sc-for list="{{ month.pages }}" as="page" hint-placeholder-count="4">
+<a href="DiaryPage.dc.html" style="{{ page.cardStyle }}">
+<sc-if value="{{ page.hasPicture }}" hint-placeholder-val="{{ true }}">
+<img src="{{ page.picture }}" alt="" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; display: block">
+</sc-if>
+<sc-if value="{{ page.noPicture }}" hint-placeholder-val="{{ false }}">
+<div style="width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; background: #F7F2E8; border: 1px dashed #DED7C9; box-sizing: border-box; display: flex; align-items: center; justify-content: center">
+<img src="/_blob/8011728654d2e3ac43321906e3a919df" alt="" style="width: 44%">
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
+<span style="font-family: 'Fraunces', Georgia, serif; font-size: 19px; line-height: 1.2">{{ page.title }}</span>
+<span style="font-size: 12px; font-weight: 700; color: #746B5E">{{ page.date }}</span>
+</div>
+</a>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+const tilt = [-1, 0.8, -0.5, 1.1, -0.9, 0.6, -1.2];
+const card = (title, date, picture, i) => ({
+title, date, picture,
+hasPicture: !!picture, noPicture: !picture,
+cardStyle: 'display: flex; flex-direction: column; gap: 12px; padding: 10px 10px 16px; background: #FFFDF7; border: 1px solid #DED7C9; border-radius: 10px; transform: rotate(' + tilt[i % tilt.length] + 'deg)'
+});
+return {
+months: [
+{ name: 'Kasım 2026', pages: [
+card('Parkta sarı yapraklar', '28 Kasım', '/_blob/71cf61ec47cf94c4db58404b4cc7b7fb', 0),
+card('Kırmızı balon uçtu', '24 Kasım', '/_blob/014a573eda5d53840230c87a6d2a62e6', 1),
+card('Anneannemle kurabiye', '19 Kasım', '/_blob/88186d91663f0838c3f0ef28af404bfb', 2),
+card('12 Kasım', 'Perşembe', null, 3)
+]},
+{ name: 'Ekim 2026', pages: [
+card('Denizde taş topladık', '30 Ekim', '/_blob/8b35c8721ea45d35a1557216462d51b9', 4),
+card('Ayıcık hastaydı', '21 Ekim', '/_blob/cb0957a2cf723364bce0d160e831be4d', 5),
+card('Bahçede salyangoz', '9 Ekim', '/_blob/c38ab7d6c1cb7f8d8912aa67d46f05da', 6)
+]}
+]
+};
+}
+}
+</script>
+</body>
+</html>

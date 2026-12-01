@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mairy · Günlük sayfası</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#343B32;text-decoration:none}a:hover{color:#526B52}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F7F2E8; color: #343B32; font-family: 'Nunito Sans', system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 88px">
+<a href="Library.dc.html" style="min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; letter-spacing: .12em; color: #343B32">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#343B32" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5ZM12 6.5v13"></path></svg>
+<span>GÜNLÜĞÜM</span>
+</a>
+<a href="ParentPage.dc.html" aria-label="Büyükler: bu sayfayı düzenle" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#746B5E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l8-8M16 7l2 2M14 9l2 2"></path></svg>
+</a>
+</div>
+<div style="flex-grow: 1; display: flex; align-items: center; justify-content: center; gap: 20px; padding: 4px 24px 40px">
+<a href="Library.dc.html" aria-label="Önceki gün" style="width: 56px; height: 56px; flex: none; border-radius: 50%; border: 1.5px solid #DED7C9; background: #FFFDF7; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#343B32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"></path></svg>
+</a>
+<div style="flex: 1 1 auto; max-width: 1060px; display: flex; flex-wrap: wrap; background: #FFFDF7; border: 1px solid #DED7C9; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 0 #DED7C9, 0 24px 48px -32px rgba(52,59,50,.25)">
+<div style="flex: 1 1 440px; box-sizing: border-box; padding: 36px; border-right: 1px solid #DED7C9; display: flex; align-items: center">
+<img src="/_blob/71cf61ec47cf94c4db58404b4cc7b7fb" alt="Sayfanın resmi: parkta sarı yapraklar" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; display: block">
+</div>
+<div style="flex: 1 1 360px; box-sizing: border-box; padding: 48px 48px 40px; display: flex; flex-direction: column; gap: 22px; min-height: 600px">
+<div style="display: flex; align-items: baseline; gap: 12px">
+<span style="font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 20px">28 Kasım</span>
+<span style="font-size: 14px; font-weight: 600; color: #746B5E">Cumartesi · 4 yaşında</span>
+</div>
+<h1 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1.08; letter-spacing: -0.01em">Parkta sarı yapraklar</h1>
+<div style="display: flex; align-items: center; gap: 16px; padding: 12px 18px 12px 12px; background: #F7F2E8; border-radius: 40px">
+<button aria-label="Sesimi dinle" style="width: 60px; height: 60px; flex: none; border-radius: 50%; border: none; background: #526B52; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 0 #3E523E">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="#FFFDF7"><path d="M8 5.5v13l11-6.5-11-6.5Z"></path></svg>
+</button>
+<div role="img" aria-label="Ses kaydı dalga biçimi" style="flex-grow: 1; height: 40px; display: flex; align-items: center; gap: 3px">
+<sc-for list="{{ bars }}" as="bar" hint-placeholder-count="36">
+<span style="{{ bar.style }}"></span>
+</sc-for>
+</div>
+<span style="font-size: 13px; font-weight: 700; color: #746B5E; flex: none">3:12</span>
+</div>
+<p style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 21px; line-height: 1.55; color: #343B32">Bugün babamla parka gittik. Çok yaprak vardı, ben sarı olanları topladım. Sonra bir kedi gördük ama kedi bizden kaçtı. Kedi de yaprak seviyormuş bence.</p>
+<div style="flex-grow: 1"></div>
+<span style="font-size: 12px; font-weight: 700; color: #746B5E; letter-spacing: .06em">ÖRNEK SAYFA · HAYALÎ İÇERİK</span>
+</div>
+</div>
+<a href="TodayEntry.dc.html" aria-label="Sonraki gün" style="width: 56px; height: 56px; flex: none; border-radius: 50%; border: 1.5px solid #DED7C9; background: #FFFDF7; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#343B32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"></path></svg>
+</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+const bars = [];
+for (let i = 0; i < 36; i++) {
+const h = 8 + Math.round(30 * Math.abs(Math.sin(i * 0.7 + 0.4) * Math.cos(i * 0.19)));
+bars.push({ style: 'flex: 1; height: ' + h + 'px; border-radius: 2px; background: #A9B79B' });
+}
+return { bars };
+}
+}
+</script>
+</body>
+</html>

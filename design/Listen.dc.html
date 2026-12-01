@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mairy · Dinle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#343B32;text-decoration:none}a:hover{color:#526B52}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F7F2E8; color: #343B32; font-family: 'Nunito Sans', system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 88px">
+<div style="display: flex; align-items: center; gap: 8px; font-family: 'Fraunces', Georgia, serif; font-size: 17px; color: #746B5E">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#746B5E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5ZM12 6.5v13"></path></svg>
+<span>Mairy</span>
+</div>
+<button aria-label="Bu kaydı sil" style="min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: none; background: none; font-family: inherit; font-size: 13px; font-weight: 700; color: #746B5E; cursor: pointer">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#746B5E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"></path></svg>
+<span>Bu kaydı sil</span>
+</button>
+</div>
+<div style="flex-grow: 1; display: flex; align-items: center; justify-content: center; padding: 8px 40px 48px">
+<div style="width: 100%; max-width: 860px; box-sizing: border-box; background: #FFFDF7; border: 1px solid #DED7C9; border-radius: 14px; padding: 56px 56px 48px; display: flex; flex-direction: column; align-items: center; gap: 40px; box-shadow: 0 1px 0 #DED7C9, 0 24px 48px -32px rgba(52,59,50,.25)">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<span style="font-family: 'Fraunces', Georgia, serif; font-size: 40px; line-height: 1.1">Kendini dinle</span>
+<span style="font-size: 14px; font-weight: 600; color: #746B5E">İstersen dinle, istersen hemen bitir.</span>
+</div>
+<div style="width: 100%; display: flex; align-items: center; gap: 28px">
+<button aria-label="Kaydı çal" style="width: 104px; height: 104px; flex: none; border-radius: 50%; border: none; background: #526B52; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 #3E523E; cursor: pointer">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="44" height="44" fill="#FFFDF7"><path d="M8 5.5v13l11-6.5-11-6.5Z"></path></svg>
+</button>
+<div role="img" aria-label="Ses kaydı dalga biçimi, 1 dakika 12 saniye" style="flex-grow: 1; height: 96px; display: flex; align-items: center; gap: 4px">
+<sc-for list="{{ bars }}" as="bar" hint-placeholder-count="48">
+<span style="{{ bar.style }}"></span>
+</sc-for>
+</div>
+<span style="font-size: 14px; font-weight: 700; color: #746B5E; flex: none">1:12</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px">
+<a href="Saved.dc.html" style="min-height: 64px; min-width: 200px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 32px; border-radius: 32px; background: #526B52; color: #FFFDF7; font-weight: 800; font-size: 17px; letter-spacing: .16em; box-shadow: 0 3px 0 #3E523E">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFFDF7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<span>BİTTİ</span>
+</a>
+<a href="Recording.dc.html" style="min-height: 64px; min-width: 200px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 32px; border-radius: 32px; border: 2px solid #526B52; color: #343B32; font-weight: 800; font-size: 17px; letter-spacing: .16em">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#526B52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg>
+<span>BİR ŞEY DAHA</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+const bars = [];
+for (let i = 0; i < 48; i++) {
+const h = 14 + Math.round(70 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21 + 1)));
+const played = i < 18;
+bars.push({ style: 'flex: 1; height: ' + h + 'px; border-radius: 3px; background: ' + (played ? '#526B52' : '#A9B79B') + '; opacity: ' + (played ? '1' : '.7') });
+}
+return { bars };
+}
+}
+</script>
+</body>
+</html>
