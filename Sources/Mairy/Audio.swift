@@ -26,7 +26,8 @@ struct FinishedTake {
     let levels: [Float]
 }
 
-/// Records her voice straight into the day's folder (AAC, mono), so a take is on disk from the first second.
+/// Records her voice straight into the day's folder, so a take is on disk from the first second:
+/// PCM into ses-N.caf while recording (readable even after a crash), AAC ses-N.m4a once it ends.
 @MainActor
 @Observable
 final class Recorder: NSObject {
@@ -70,16 +71,10 @@ final class Recorder: NSObject {
     func start(into url: URL, seq: Int, day: String) async -> Bool {
         guard state == .idle else { return false }
         guard await Self.requestPermission() else { return false }
-        let settings: [String: Any] = [
-            AVFormatIDKey: kAudioFormatMPEG4AAC,
-            AVSampleRateKey: 44_100,
-            AVNumberOfChannelsKey: 1,
-            AVEncoderBitRateKey: 64_000,
-            AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue,
-        ]
+        guard state == .idle else { return false } // a second tap while the permission prompt was up
         do {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            let r = try AVAudioRecorder(url: url, settings: settings)
+            let r = try AVAudioRecorder(url: Self.rawURL(for: url), settings: AudioFiles.recordingSettings)
             r.isMeteringEnabled = true
             guard r.record() else { lastError = "Kayıt başlatılamadı."; return false }
             recorder = r
@@ -115,24 +110,31 @@ final class Recorder: NSObject {
 
     func togglePause() { state == .paused ? resume() : pause() }
 
-    /// Stops and returns the take. Under half a second counts as nothing: the file is removed and nil returned.
+    /// The file a take is recorded into: ses-N.caf beside its final ses-N.m4a.
+    static func rawURL(for url: URL) -> URL { url.deletingPathExtension().appendingPathExtension("caf") }
+
+    /// Stops and returns the take, converted to .m4a (kept as .caf if conversion fails).
+    /// Under half a second counts as nothing: the file is removed and nil returned.
     func finish() -> FinishedTake? {
         guard let r = recorder, let url, let day, let started = startedAt else { reset(); return nil }
         let duration = max(r.currentTime, elapsed)
         r.stop()
-        let take = FinishedTake(url: url, seq: seq, day: day, started: started, duration: duration, levels: levels)
+        let raw = Self.rawURL(for: url)
+        let kept = levels
         reset()
         if duration < 0.5 {
-            try? FileManager.default.removeItem(at: url)
+            try? FileManager.default.removeItem(at: raw)
             return nil
         }
-        return take
+        var final = url
+        do { try AudioFiles.finalize(raw, to: url) } catch { final = raw }
+        return FinishedTake(url: final, seq: seq, day: day, started: started, duration: duration, levels: kept)
     }
 
     /// Stops and removes the file. Only for a take that was never filed in page.json.
     func discard() {
         recorder?.stop()
-        if let url { try? FileManager.default.removeItem(at: url) }
+        if let url { try? FileManager.default.removeItem(at: Self.rawURL(for: url)) }
         reset()
     }
 
@@ -222,6 +224,8 @@ final class Player: NSObject, AVAudioPlayerDelegate {
     }
 
     private func playCurrent() {
+        // A file that won't open (damaged) is skipped, so the rest of the page still plays.
+        while index < queue.count, (try? AVAudioPlayer(contentsOf: queue[index])) == nil { index += 1 }
         guard index < queue.count, let p = try? AVAudioPlayer(contentsOf: queue[index]) else { stop(); return }
         p.delegate = self
         p.play()

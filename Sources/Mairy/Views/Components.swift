@@ -195,12 +195,17 @@ struct PagePicture: View {
 
 /// Downscaled pictures, cached by file and change date.
 enum Thumbs {
-    @MainActor private static var cache: [String: NSImage] = [:]
+    /// Bounded: old pictures are dropped when memory is needed (about 300 MB of decoded images at most).
+    @MainActor private static let cache: NSCache<NSString, NSImage> = {
+        let c = NSCache<NSString, NSImage>()
+        c.totalCostLimit = 300 * 1024 * 1024
+        return c
+    }()
 
     @MainActor
     static func image(_ url: URL, maxPixel: Int, stamp: Date) -> NSImage? {
-        let key = "\(url.path)|\(maxPixel)|\(stamp.timeIntervalSince1970)"
-        if let i = cache[key] { return i }
+        let key = "\(url.path)|\(maxPixel)|\(stamp.timeIntervalSince1970)" as NSString
+        if let i = cache.object(forKey: key) { return i }
         guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
               let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, [
                   kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -208,7 +213,7 @@ enum Thumbs {
                   kCGImageSourceThumbnailMaxPixelSize: maxPixel,
               ] as CFDictionary) else { return nil }
         let img = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
-        cache[key] = img
+        cache.setObject(img, forKey: key, cost: cg.width * cg.height * 4)
         return img
     }
 }

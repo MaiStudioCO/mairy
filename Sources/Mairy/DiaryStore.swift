@@ -46,8 +46,12 @@ final class DiaryStore {
         return d
     }()
 
-    init(root: URL = DiaryStore.supportDir) {
+    /// Deleted pages go to the macOS Trash; tests set this false so they never touch the real one.
+    let systemTrash: Bool
+
+    init(root: URL = DiaryStore.supportDir, systemTrash: Bool = true) {
         self.root = root
+        self.systemTrash = systemTrash
         try? fm.createDirectory(at: diaryDir, withIntermediateDirectories: true)
         reload()
     }
@@ -58,8 +62,16 @@ final class DiaryStore {
         var loaded: [String: Page] = [:]
         if let e = fm.enumerator(at: diaryDir, includingPropertiesForKeys: nil) {
             for case let url as URL in e where url.lastPathComponent == "page.json" {
-                if let data = try? Data(contentsOf: url), let page = try? decoder.decode(Page.self, from: data) {
+                guard let data = try? Data(contentsOf: url) else { continue }
+                do {
+                    let page = try decoder.decode(Page.self, from: data)
                     loaded[page.date] = page
+                } catch {
+                    // Never let a page we can't read be overwritten: keep it aside, under its own name.
+                    NSLog("Mairy: a page.json could not be read and was kept aside: \(error)")
+                    let aside = url.deletingLastPathComponent()
+                        .appendingPathComponent("page.json.unreadable-\(Int(Date().timeIntervalSince1970))")
+                    try? fm.moveItem(at: url, to: aside)
                 }
             }
         }
@@ -240,6 +252,7 @@ final class DiaryStore {
         let dir = folder(for: date)
         if fm.fileExists(atPath: dir.path) {
             do {
+                guard systemTrash else { throw DiaryError.noSuchPage }
                 try fm.trashItem(at: dir, resultingItemURL: nil)
             } catch {
                 let aside = trashDir.appendingPathComponent("pages", isDirectory: true)
@@ -280,7 +293,16 @@ final class DiaryStore {
         }
         for dir in dayFolders {
             let date = dir.lastPathComponent
-            let known = Set(pages[date]?.recordings.map(\.file) ?? [])
+            var known = Set(pages[date]?.recordings.map(\.file) ?? [])
+            // A take recorded when the app was killed is still the raw .caf: make it an .m4a first.
+            for f in ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []) where f.hasPrefix("ses-") && f.hasSuffix(".caf") {
+                let caf = dir.appendingPathComponent(f)
+                let m4a = caf.deletingPathExtension().appendingPathExtension("m4a")
+                guard !known.contains(f), !fm.fileExists(atPath: m4a.path) else { continue }
+                if (try? AudioFiles.finalize(caf, to: m4a)) != nil, known.contains(m4a.lastPathComponent) {
+                    known.remove(m4a.lastPathComponent)
+                }
+            }
             let files = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).sorted()
             for f in files where Self.seq(ofFile: f) != nil && !known.contains(f) {
                 let fileURL = dir.appendingPathComponent(f)

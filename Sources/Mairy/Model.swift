@@ -19,6 +19,26 @@ struct Recording: Codable, Identifiable, Equatable {
     var machineText: String?
     var textLanguage: String?
     var textStatus: TextStatus = .pending
+
+    init(id: UUID = UUID(), seq: Int, file: String, recordedAt: Date, durationMs: Int, levels: [Float] = [],
+         machineText: String? = nil, textLanguage: String? = nil, textStatus: TextStatus = .pending) {
+        self.id = id; self.seq = seq; self.file = file; self.recordedAt = recordedAt; self.durationMs = durationMs
+        self.levels = levels; self.machineText = machineText; self.textLanguage = textLanguage; self.textStatus = textStatus
+    }
+
+    /// Missing fields (an older or hand-edited file) fall back to defaults instead of failing.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        file = try c.decode(String.self, forKey: .file)
+        seq = try c.decodeIfPresent(Int.self, forKey: .seq) ?? DiaryStore.seq(ofFile: file) ?? 1
+        recordedAt = try c.decodeIfPresent(Date.self, forKey: .recordedAt) ?? Date(timeIntervalSince1970: 0)
+        durationMs = try c.decodeIfPresent(Int.self, forKey: .durationMs) ?? 0
+        levels = try c.decodeIfPresent([Float].self, forKey: .levels) ?? []
+        machineText = try c.decodeIfPresent(String.self, forKey: .machineText)
+        textLanguage = try c.decodeIfPresent(String.self, forKey: .textLanguage)
+        textStatus = try c.decodeIfPresent(TextStatus.self, forKey: .textStatus) ?? .pending
+    }
 }
 
 struct PictureRef: Codable, Equatable {
@@ -38,6 +58,25 @@ struct Page: Codable, Identifiable, Equatable {
     var modified: Date = Date()
 
     var id: String { date }
+
+    init(date: String, title: String = "", recordings: [Recording] = [], correctedText: String = "",
+         parentNote: String = "", picture: PictureRef? = nil, created: Date = Date(), modified: Date = Date()) {
+        self.date = date; self.title = title; self.recordings = recordings; self.correctedText = correctedText
+        self.parentNote = parentNote; self.picture = picture; self.created = created; self.modified = modified
+    }
+
+    /// Missing fields (an older or hand-edited file) fall back to defaults instead of failing.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        date = try c.decode(String.self, forKey: .date)
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
+        recordings = try c.decodeIfPresent([Recording].self, forKey: .recordings) ?? []
+        correctedText = try c.decodeIfPresent(String.self, forKey: .correctedText) ?? ""
+        parentNote = try c.decodeIfPresent(String.self, forKey: .parentNote) ?? ""
+        picture = try c.decodeIfPresent(PictureRef.self, forKey: .picture)
+        created = try c.decodeIfPresent(Date.self, forKey: .created) ?? Date()
+        modified = try c.decodeIfPresent(Date.self, forKey: .modified) ?? Date()
+    }
 
     /// Whisper's words for the whole page, take by take.
     var machineText: String {

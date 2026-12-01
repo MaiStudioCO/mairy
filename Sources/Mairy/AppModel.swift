@@ -82,6 +82,7 @@ final class AppModel {
 
     @ObservationIgnored private let d: UserDefaults
     @ObservationIgnored private var ticker: Timer?
+    @ObservationIgnored private var activityMonitor: Any?
 
     init(store: DiaryStore? = nil, defaults: UserDefaults = .standard) {
         let store = store ?? DiaryStore()
@@ -94,6 +95,11 @@ final class AppModel {
 
         store.recoverOrphans()
         transcriber.store = store
+        // Typing a title, correction or note keeps the grown-ups' side open.
+        store.onChange = { [weak self] _ in
+            guard let self, self.parent != nil else { return }
+            self.noteActivity()
+        }
         recorder.onLimitReached = { [weak self] in self?.finishTake() }
         micDenied = Recorder.permissionDenied
     }
@@ -226,6 +232,7 @@ final class AppModel {
     /// Opens the grown-ups' side on the page she is looking at, if any.
     func unlockParent() {
         lock.unlock(at: Date())
+        startActivityMonitor()
         player.stop()
         if case .page(let date) = child { parent = .page(date) } else { parent = .pages }
     }
@@ -233,7 +240,19 @@ final class AppModel {
     func backToChild() {
         lock.lock()
         player.stop()
+        passwordPrompt = nil
         parent = nil
+        if let m = activityMonitor { NSEvent.removeMonitor(m); activityMonitor = nil }
+    }
+
+    /// Any key, click or scroll while the grown-ups' side is open counts as activity
+    /// (text fields swallow these before SwiftUI's own handlers see them).
+    private func startActivityMonitor() {
+        guard activityMonitor == nil else { return }
+        activityMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .scrollWheel]) { [weak self] e in
+            MainActor.assumeIsolated { self?.noteActivity() }
+            return e
+        }
     }
 
     /// Shows a page as she sees it.

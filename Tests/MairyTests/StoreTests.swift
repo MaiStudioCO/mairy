@@ -10,7 +10,7 @@ class StoreTestCase: XCTestCase {
     override func setUp() async throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("mairy-test-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        store = DiaryStore(root: root)
+        store = DiaryStore(root: root, systemTrash: false)
     }
 
     override func tearDown() async throws {
@@ -168,5 +168,7 @@ final class StoreTests: StoreTestCase {
         try store.deletePage("2026-11-28")
         XCTAssertNil(store.pages["2026-11-28"])
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.folder(for: "2026-11-28").path))
+        let aside = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Silinenler/pages").path)
+        XCTAssertEqual(aside.count, 1, "tests never touch the real macOS Trash")
     }
 }

@@ -58,7 +58,7 @@ final class Transcriber {
 
     var enabled: Bool {
         didSet {
-            guard enabled != oldValue else { return }
+            guard enabled != oldValue, !quietEnable else { return }
             defaults.set(enabled, forKey: "transcribeEnabled")
             if enabled { start() } else { stop() }
         }
@@ -68,23 +68,41 @@ final class Transcriber {
         didSet {
             guard choice != oldValue else { return }
             defaults.set(choice.rawValue, forKey: "transcribeModel")
-            kit = nil
+            recognizer = nil
             if enabled { start() }
         }
     }
 
+    /// Turns one audio file into raw text.
+    typealias Recognizer = (URL) async throws -> String
+
     @ObservationIgnored weak var store: DiaryStore?
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var kit: WhisperKit?
+    @ObservationIgnored let modelsDir: URL
+    /// Loads the model in a folder; WhisperKit by default (replaceable in tests).
+    @ObservationIgnored var makeRecognizer: (URL) async throws -> Recognizer
+    @ObservationIgnored private var recognizer: Recognizer?
+    @ObservationIgnored private var loading: Task<Recognizer, Error>?
     @ObservationIgnored private var queue: [(date: String, id: UUID)] = []
     @ObservationIgnored private var working = false
     @ObservationIgnored private var setupTask: Task<Void, Never>?
     @ObservationIgnored private var unloadTimer: Timer?
+    @ObservationIgnored private var quietEnable = false
 
-    nonisolated static var modelsDir: URL { DiaryStore.modelsDir }
+    /// Turns transcription on without downloading or preparing anything (tests, and the snapshot tour).
+    var enabledWithoutStarting: Bool {
+        get { enabled }
+        set {
+            quietEnable = true; enabled = newValue; quietEnable = false
+            state = newValue ? (modelFolder == nil ? .needsDownload : .ready) : .off
+        }
+    }
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, modelsDir: URL = DiaryStore.modelsDir) {
         self.defaults = defaults
+        self.modelsDir = modelsDir
+        let base = modelsDir
+        makeRecognizer = { folder in try await Transcriber.whisper(folder, modelsDir: base) }
         enabled = defaults.bool(forKey: "transcribeEnabled")
         choice = ModelChoice(rawValue: defaults.string(forKey: "transcribeModel") ?? "") ?? .recommended
         state = enabled ? .preparing : .off
@@ -92,7 +110,7 @@ final class Transcriber {
 
     // MARK: Model files
 
-    private var modelLocation: URL { Self.modelsDir.appendingPathComponent(choice.variant, isDirectory: true) }
+    private var modelLocation: URL { modelsDir.appendingPathComponent(choice.variant, isDirectory: true) }
 
     /// Where the model lives, if it's complete.
     var modelFolder: URL? {
@@ -115,7 +133,7 @@ final class Transcriber {
     }
 
     func deleteModel() {
-        kit = nil
+        recognizer = nil
         try? FileManager.default.removeItem(at: modelLocation)
         state = enabled ? .needsDownload : .off
     }
@@ -133,7 +151,7 @@ final class Transcriber {
         setupTask?.cancel()
         queue.removeAll()
         active.removeAll()
-        kit = nil
+        recognizer = nil
         state = .off
     }
 
@@ -149,7 +167,7 @@ final class Transcriber {
             }
             if folder == nil {
                 state = .downloading(0)
-                try FileManager.default.createDirectory(at: Self.modelsDir, withIntermediateDirectories: true)
+                try FileManager.default.createDirectory(at: modelsDir, withIntermediateDirectories: true)
                 let dest = modelLocation
                 try await ModelDownloader.download(variant: choice.variant, tokenizerRepo: choice.tokenizerRepo, to: dest) { f in
                     Task { @MainActor in
@@ -174,14 +192,31 @@ final class Transcriber {
         }
     }
 
+    /// Loads the model once; callers arriving while it loads wait for the same load.
     private func load(_ folder: URL) async throws {
-        if kit != nil { return }
+        if recognizer != nil { return }
+        if let loading { recognizer = try await loading.value; return }
         state = .preparing
-        // The tokenizer is in the model folder, so loading works fully offline.
-        let config = WhisperKitConfig(downloadBase: Self.modelsDir, modelFolder: folder.path,
+        let make = makeRecognizer
+        let task = Task { try await make(folder) }
+        loading = task
+        defer { loading = nil }
+        recognizer = try await task.value
+    }
+
+    /// WhisperKit, Turkish. The tokenizer is in the model folder, so loading works fully offline.
+    static func whisper(_ folder: URL, modelsDir: URL) async throws -> Recognizer {
+        let config = WhisperKitConfig(downloadBase: modelsDir, modelFolder: folder.path,
                                       tokenizerFolder: folder, verbose: false, logLevel: .error,
                                       prewarm: true, load: true, download: false)
-        kit = try await WhisperKit(config)
+        let kit = try await WhisperKit(config)
+        let options = DecodingOptions(task: .transcribe, language: "tr", temperatureFallbackCount: 3,
+                                      usePrefillPrompt: true, detectLanguage: false, skipSpecialTokens: true,
+                                      withoutTimestamps: true, chunkingStrategy: .vad)
+        return { url in
+            let results = try await kit.transcribe(audioPath: url.path, decodeOptions: options)
+            return results.map(\.text).joined(separator: " ")
+        }
     }
 
     private static func friendly(_ error: Error) -> String {
@@ -194,9 +229,12 @@ final class Transcriber {
     // MARK: Queue
 
     func enqueue(_ date: String, _ id: UUID) {
-        guard enabled, !active.contains(id) else { return }
-        active.insert(id)
-        queue.append((date, id))
+        guard enabled else { return }
+        if !active.contains(id) {
+            active.insert(id)
+            queue.append((date, id))
+        }
+        // Always (re)start the worker: an earlier run may have stopped waiting for the model.
         Task { await self.work() }
     }
 
@@ -220,8 +258,8 @@ final class Transcriber {
         defer { working = false; scheduleUnload() }
         while let next = queue.first {
             if state == .off { break }
-            if kit == nil {
-                guard let folder = modelFolder else { return } // waits for the model; prepare() re-queues
+            if recognizer == nil {
+                guard let folder = modelFolder else { return } // waits for the model; enqueue restarts it
                 do { try await load(folder); state = .ready } catch { state = .failed(Self.friendly(error)); return }
             }
             queue.removeFirst()
@@ -231,15 +269,11 @@ final class Transcriber {
     }
 
     private func transcribe(_ date: String, _ id: UUID) async {
-        guard let store, let kit,
+        guard let store, let recognizer,
               let rec = store.pages[date]?.recordings.first(where: { $0.id == id }) else { return }
         let url = store.url(rec.file, on: date)
-        let options = DecodingOptions(task: .transcribe, language: "tr", temperatureFallbackCount: 3,
-                                      usePrefillPrompt: true, detectLanguage: false, skipSpecialTokens: true,
-                                      withoutTimestamps: true, chunkingStrategy: .vad)
         do {
-            let results = try await kit.transcribe(audioPath: url.path, decodeOptions: options)
-            apply(result: results.map(\.text).joined(separator: " "), to: date, id)
+            apply(result: try await recognizer(url), to: date, id)
         } catch {
             NSLog("Mairy: transcription failed for a take: \(error)")
             store.updateTake(id, on: date) { $0.textStatus = .failed }
@@ -278,7 +312,7 @@ final class Transcriber {
         let t = Timer(timeInterval: 300, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, !self.working, self.queue.isEmpty else { return }
-                self.kit = nil
+                self.recognizer = nil
             }
         }
         t.tolerance = 30

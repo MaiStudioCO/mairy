@@ -88,7 +88,7 @@ struct RecordingView: View {
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
-        .onKeyPress(.space) { app.finishTake(); return .handled }
+        .onKeyPress(keys: [.space], phases: .down) { _ in app.finishTake(); return .handled }
         .onAppear {
             focused = true
             guard !reduceMotion else { return }

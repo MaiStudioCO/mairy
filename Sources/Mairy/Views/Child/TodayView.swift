@@ -29,7 +29,7 @@ struct TodayView: View {
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
-        .onKeyPress(.space) {
+        .onKeyPress(keys: [.space], phases: .down) { _ in
             Task { await app.startTake() }
             return .handled
         }
